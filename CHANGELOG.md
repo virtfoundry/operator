@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 - `LoadBalancer` and `TargetGroup` CRDs. The operator owns a `type=LoadBalancer` Service and one EndpointSlice per listener.
 - Tenant namespaces get the CDI importer egress NetworkPolicy, previously created by the API.
+- Experimental `--instance-backend=kubesilicon` for development on Apple Silicon: `Instance` objects become KubeSilicon `SiliconVM` objects. No tenant network isolation.
 
 ## [0.13.0] - 2026-11-13
 
