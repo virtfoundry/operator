@@ -42,6 +42,11 @@ type UserSpec struct {
 
 	// SecretRef points at the Secret holding password_hash.
 	SecretRef SecretKeyRef `json:"secretRef"`
+
+	// Tags are free-form user labels persisted on the User and returned
+	// unchanged by the REST API and UI.
+	// +optional
+	Tags []string `json:"tags,omitempty"`
 }
 
 // UserStatus is the observed state of a User.

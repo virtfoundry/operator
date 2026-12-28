@@ -33,6 +33,11 @@ type RoleSpec struct {
 	// Permissions granted by this role.
 	// +optional
 	Permissions []string `json:"permissions,omitempty"`
+
+	// Tags are free-form user labels persisted on the Role and returned
+	// unchanged by the REST API and UI.
+	// +optional
+	Tags []string `json:"tags,omitempty"`
 }
 
 // RoleStatus is the observed state of a Role.

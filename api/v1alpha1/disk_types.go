@@ -35,6 +35,11 @@ type DiskSpec struct {
 	// InstanceRef names the attached Instance CR.
 	// +optional
 	InstanceRef *LocalObjectRef `json:"instanceRef,omitempty"`
+
+	// Tags are free-form user labels persisted on the Disk and returned
+	// unchanged by the REST API and UI.
+	// +optional
+	Tags []string `json:"tags,omitempty"`
 }
 
 // DiskStatus is the observed state of a Disk.
