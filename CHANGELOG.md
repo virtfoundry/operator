@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 - `LoadBalancer` and `TargetGroup` CRDs. The operator owns a `type=LoadBalancer` Service and one EndpointSlice per listener.
 - Tenant namespaces get the CDI importer egress NetworkPolicy, previously created by the API.
+- `spec.tags` on `Disk`, `DiskSnapshot`, `InstanceSnapshot`, `SSHKey`, `User`, `Role` and `APIKey`, as already on `Instance`, `Network`, `SecurityGroup` and `VPC`.
 
 ## [0.13.0] - 2026-11-13
 

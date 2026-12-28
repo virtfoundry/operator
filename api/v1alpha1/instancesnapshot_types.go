@@ -27,6 +27,11 @@ type InstanceSnapshotSpec struct {
 
 	// InstanceRef names the source Instance CR.
 	InstanceRef LocalObjectRef `json:"instanceRef"`
+
+	// Tags are free-form user labels persisted on the InstanceSnapshot and
+	// returned unchanged by the REST API and UI.
+	// +optional
+	Tags []string `json:"tags,omitempty"`
 }
 
 // InstanceSnapshotStatus is the observed state of an InstanceSnapshot.

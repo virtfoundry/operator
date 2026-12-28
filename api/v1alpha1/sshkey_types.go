@@ -24,6 +24,11 @@ import (
 type SSHKeySpec struct {
 	// PublicKey SSH public key material.
 	PublicKey string `json:"publicKey"`
+
+	// Tags are free-form user labels persisted on the SSHKey and returned
+	// unchanged by the REST API and UI.
+	// +optional
+	Tags []string `json:"tags,omitempty"`
 }
 
 // SSHKeyStatus is the observed state of an SSHKey.
