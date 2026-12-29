@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 - `LoadBalancer` and `TargetGroup` CRDs. The operator owns a `type=LoadBalancer` Service and one EndpointSlice per listener.
 - Tenant namespaces get the CDI importer egress NetworkPolicy, previously created by the API.
+- SSH relay: a VM on a tenant network with SSH exposed now answers on every node ([core#299](https://github.com/virtfoundry/core/issues/299)). Before, only its own node reached it. The operator runs one small pod per exposed VM and points the SSH Service at it. The `Instance` condition `SSHReachable` says whether it works and why not. Needs a chart with the pod permissions and `VIRTFOUNDRY_RELAY_IMAGE`; without that variable SSH goes straight to the VM, as before.
 - `spec.tags` on `Disk`, `DiskSnapshot`, `InstanceSnapshot`, `SSHKey`, `User`, `Role` and `APIKey`, as already on `Instance`, `Network`, `SecurityGroup` and `VPC`.
 
 ## [0.13.0] - 2026-11-13

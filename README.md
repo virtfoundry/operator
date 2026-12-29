@@ -77,10 +77,38 @@ On every successful Tenant reconcile the operator also ensures:
 |--------|------|---------|
 | PSA labels | `pod-security.kubernetes.io/{enforce,audit,warn}=privileged` | Required for KubeVirt virt-launcher |
 | NetworkPolicy | `virtfoundry-default-deny` | Default-deny ingress/egress; allow DNS to kube-system, same-namespace, `kubevirt`/`cdi` namespaces, and TCP 80/443 for containerDisk/CDI pulls |
+| NetworkPolicy | `virtfoundry-ssh-relay-ingress` | Accept TCP 2222 from any source, on SSH relay pods only |
 | ResourceQuota | `virtfoundry-default` | Caps pods, CPU/memory requests+limits, PVCs, Services |
 | LimitRange | `virtfoundry-default` | Sensible container default request/limit/max |
 
 Isolated `Network` NADs use one Linux bridge per tenant (`vfb` + 8 hex of the namespace hash), a CNI network name of `<namespace>-<name>`, and `isGateway` + `ipMasq`, so tenants never share an L2 domain.
+
+### SSH relay
+
+A tenant network exists only on the node that runs the VM, so a NodePort that
+points at the VM answers on that node at most. For each VM with SSH exposed (a
+Service labelled `virtfoundry.io/vm-ssh`, created by the API and owned by the
+`Instance`) the operator runs a relay pod on the node of the VM, with one interface
+in the cluster network and one in the tenant network, and sends the Service to it.
+
+- The relay is this same image (`/manager relay 2222=<vm-ip>:22`), set by the chart
+  in `VIRTFOUNDRY_RELAY_IMAGE`. Empty disables it: SSH
+  goes straight to the VM. Relays that already exist stay: delete the pods labelled
+  `virtfoundry.io/ssh-relay` by hand, also after a rollback to an older operator.
+- It uses 1 pod, 10m CPU and 32Mi of the tenant quota, and 1 address of the network.
+- It is replaced when the VM gets another node or IP, and removed while the VM is
+  stopped. The port does not change.
+- An operator upgrade does not replace running relays, so open sessions survive.
+  A relay gets the new image at the next start of its VM.
+- The guest sees the address of the relay, not of the client.
+- Nodes need the `tuning` CNI plugin (part of the standard CNI plugins), which turns
+  IP forwarding off in the relay.
+- `kubectl get instance <vm> -o jsonpath='{.status.conditions}'` shows
+  `SSHReachable` and, when false, the reason.
+
+VMs on a public, shared or pod network get no relay.
+
+### Instance namespaces
 
 Instance reconcile only runs in namespaces labelled `virtfoundry.io/tenant` under
 the `virtfoundry-tenant-*` prefix. Guest VMs do **not** get the KubeVirt pod
