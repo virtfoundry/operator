@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 ### Added
 
+- `Instance.status.nodeName`: the node running the VM, empty while it is stopped.
 - `LoadBalancer` and `TargetGroup` CRDs. The operator owns a `type=LoadBalancer` Service and one EndpointSlice per listener.
 - Tenant namespaces get the CDI importer egress NetworkPolicy, previously created by the API.
 - `spec.tags` on `Disk`, `DiskSnapshot`, `InstanceSnapshot`, `SSHKey`, `User`, `Role` and `APIKey`, as already on `Instance`, `Network`, `SecurityGroup` and `VPC`.

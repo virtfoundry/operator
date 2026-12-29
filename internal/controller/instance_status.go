@@ -110,6 +110,15 @@ func preferGuestIP(ifaces []kubevirtv1.VirtualMachineInstanceNetworkInterface) s
 	return ""
 }
 
+// guestNode is the node running the guest. A finished VMI keeps its last
+// nodeName, but nothing runs there anymore.
+func guestNode(vmi *kubevirtv1.VirtualMachineInstance) string {
+	if vmi.IsFinal() {
+		return ""
+	}
+	return vmi.Status.NodeName
+}
+
 func vmErrorMessage(vm *kubevirtv1.VirtualMachine) string {
 	if vm.Status.PrintableStatus == kubevirtv1.VirtualMachineStatusCrashLoopBackOff {
 		return "VM in crash loop"
