@@ -8,6 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 ### Fixed
 
+- A load balancer sends traffic to every VM of its target group on clusters with kube-proxy. All addresses were in one EndpointSlice endpoint, and kube-proxy only looks at the first one.
 - `--node-local-dns` lets tenant pods resolve names on clusters with NodeLocal DNSCache. Before, CDI image imports failed there with a DNS timeout.
 
 ### Added

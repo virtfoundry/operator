@@ -158,9 +158,14 @@ func lbEndpointSlices(lb *virtfoundryv1alpha1.LoadBalancer, svcName string, grou
 			}
 		}
 		slices.Sort(addrs)
+		// One endpoint per address: kube-proxy only looks at the first address of an endpoint.
+		endpoints := make([]discoveryv1.Endpoint, 0, len(addrs))
+		for _, a := range addrs {
+			endpoints = append(endpoints, discoveryv1.Endpoint{Addresses: []string{a}})
+		}
 		slice := &discoveryv1.EndpointSlice{
 			ObjectMeta: metav1.ObjectMeta{Name: svcName + "-" + lbPortName(l), Namespace: lb.Namespace},
-			Endpoints:  []discoveryv1.Endpoint{{Addresses: addrs}},
+			Endpoints:  endpoints,
 			Ports: []discoveryv1.EndpointPort{{
 				Name:     ptr(lbPortName(l)),
 				Port:     ptr(tg.Spec.Port),
