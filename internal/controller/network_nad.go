@@ -70,3 +70,27 @@ func buildIsolatedNADConfig(name, bridge, cidr string) (string, error) {
   "ipam": %s
 }`, name, bridge, ipam), nil
 }
+
+// buildRelayNADConfig puts an SSH relay on the network of buildIsolatedNADConfig:
+// same name (so host-local never gives out the address of a VM), bridge and subnet.
+// Without routes the relay answers its clients through the cluster network, and
+// with ip_forward off a VM cannot use it as a gateway to that network.
+func buildRelayNADConfig(name, bridge, cidr string) (string, error) {
+	if strings.TrimSpace(cidr) == "" {
+		return "", fmt.Errorf("network cidr is required")
+	}
+	return fmt.Sprintf(`{
+  "cniVersion": "0.3.1",
+  "name": %q,
+  "plugins": [
+    {
+      "type": "bridge",
+      "bridge": %q,
+      "isGateway": false,
+      "ipMasq": false,
+      "ipam": { "type": "host-local", "subnet": %q }
+    },
+    { "type": "tuning", "sysctl": { "net.ipv4.ip_forward": "0" } }
+  ]
+}`, name, bridge, cidr), nil
+}

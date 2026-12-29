@@ -20,3 +20,11 @@ rules:
   - delete
   - patch
   - update
+# SSH relay pods, one per VM with SSH exposed.
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - create
+  - delete

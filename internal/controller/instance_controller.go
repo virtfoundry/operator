@@ -20,6 +20,7 @@ import (
 	"context"
 	"time"
 
+	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -44,6 +45,9 @@ type InstanceReconciler struct {
 	// AllowedContainerImagePrefixes optionally replaces the built-in
 	// ContainerDisk allowlist (issue #22). Nil/empty → env or defaults.
 	AllowedContainerImagePrefixes []string
+	// RelayImage runs the SSH relay pods. Empty means no relays: SSH goes straight to
+	// the VM, which only its own node reaches.
+	RelayImage string
 }
 
 // +kubebuilder:rbac:groups=virtfoundry.io,resources=instances,verbs=get;list;watch;update;patch
@@ -119,6 +123,7 @@ func (r *InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 		inst.Status.KubeVirtName = kvName
 		inst.Status.Phase = virtfoundryv1alpha1.PhaseFailed
 		inst.Status.ErrorMessage = err.Error()
+		r.syncLiveSSH(ctx, inst, kvName) // the VM can still be running
 		if statusErr := r.Status().Update(ctx, inst); statusErr != nil {
 			return ctrl.Result{}, statusErr
 		}
@@ -157,6 +162,8 @@ func (r *InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 	inst.Status.IP = ip
 	inst.Status.ErrorMessage = errMsg
 
+	r.syncLiveSSH(ctx, inst, kvName)
+
 	if err := r.Status().Update(ctx, inst); err != nil {
 		return ctrl.Result{}, err
 	}
@@ -166,7 +173,7 @@ func (r *InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 }
 
 func (r *InstanceReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewControllerManagedBy(mgr).
+	b := ctrl.NewControllerManagedBy(mgr).
 		For(&virtfoundryv1alpha1.Instance{}).
 		Owns(&kubevirtv1.VirtualMachine{}).
 		Watches(
@@ -191,6 +198,13 @@ func (r *InstanceReconciler) SetupWithManager(mgr ctrl.Manager) error {
 				}}
 			}),
 		).
-		Named("instance").
-		Complete(r)
+		// The API sets the Instance as owner, not as controller.
+		Watches(
+			&corev1.Service{},
+			handler.EnqueueRequestForOwner(mgr.GetScheme(), mgr.GetRESTMapper(), &virtfoundryv1alpha1.Instance{}),
+		)
+	if r.RelayImage != "" {
+		b = b.Owns(&corev1.Pod{})
+	}
+	return b.Named("instance").Complete(r)
 }

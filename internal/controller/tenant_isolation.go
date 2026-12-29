@@ -80,6 +80,9 @@ func (r *TenantReconciler) ensureTenantIsolation(
 	if err := r.ensureCDIImporterEgressPolicy(ctx, tenant, nsName); err != nil {
 		return err
 	}
+	if err := r.ensureRelayIngressPolicy(ctx, tenant, nsName); err != nil {
+		return err
+	}
 	if err := r.ensureResourceQuota(ctx, tenant, nsName); err != nil {
 		return err
 	}
