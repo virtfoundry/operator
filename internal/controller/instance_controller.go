@@ -119,6 +119,12 @@ func (r *InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 		inst.Status.KubeVirtName = kvName
 		inst.Status.Phase = virtfoundryv1alpha1.PhaseFailed
 		inst.Status.ErrorMessage = err.Error()
+		// The guest can still be running, on another node or with another IP by now.
+		vmi := &kubevirtv1.VirtualMachineInstance{}
+		if getErr := r.Get(ctx, types.NamespacedName{Namespace: req.Namespace, Name: kvName}, vmi); getErr == nil || apierrors.IsNotFound(getErr) {
+			inst.Status.IP = preferGuestIP(vmi.Status.Interfaces)
+			inst.Status.NodeName = guestNode(vmi)
+		}
 		if statusErr := r.Status().Update(ctx, inst); statusErr != nil {
 			return ctrl.Result{}, statusErr
 		}
@@ -144,17 +150,20 @@ func (r *InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 
 	phase := instancePhaseFromVM(vm)
 	ip := ""
+	node := ""
 	errMsg := vmErrorMessage(vm)
 
 	vmi := &kubevirtv1.VirtualMachineInstance{}
 	if err := r.Get(ctx, types.NamespacedName{Namespace: req.Namespace, Name: kvName}, vmi); err == nil {
 		phase = instancePhaseFromVMI(vmi, vm)
 		ip = preferGuestIP(vmi.Status.Interfaces)
+		node = guestNode(vmi)
 	}
 
 	inst.Status.KubeVirtName = kvName
 	inst.Status.Phase = phase
 	inst.Status.IP = ip
+	inst.Status.NodeName = node
 	inst.Status.ErrorMessage = errMsg
 
 	if err := r.Status().Update(ctx, inst); err != nil {
