@@ -22,6 +22,7 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -177,6 +178,29 @@ func TestLoadBalancerReconcile_NeverDeletesForeignService(t *testing.T) {
 	}
 	if err := c.Get(context.Background(), types.NamespacedName{Namespace: lb.Namespace, Name: svcWeb}, &corev1.Service{}); err != nil {
 		t.Fatalf("foreign service deleted: %v", err)
+	}
+}
+
+// Up to 0.13 the API wrote Endpoints for lb-<name>. Kubernetes mirrors them into a
+// slice, so a load balancer that takes over the Service would keep the old addresses.
+func TestLoadBalancerReconcile_RemovesLegacyEndpoints(t *testing.T) {
+	scheme := lbTestScheme(t)
+	lb, objs := lbFixture()
+	legacy := &metav1.PartialObjectMetadata{ObjectMeta: metav1.ObjectMeta{Name: svcWeb, Namespace: lb.Namespace}}
+	legacy.SetGroupVersionKind(corev1.SchemeGroupVersion.WithKind("Endpoints"))
+	other := legacy.DeepCopy()
+	other.Name = "lb-other"
+	c := fake.NewClientBuilder().WithScheme(scheme).
+		WithStatusSubresource(&virtfoundryv1alpha1.LoadBalancer{}).WithObjects(append(objs, legacy, other)...).Build()
+	r := &LoadBalancerReconciler{Client: c, Scheme: scheme}
+	if _, err := r.Reconcile(context.Background(), reconcile.Request{NamespacedName: client.ObjectKeyFromObject(lb)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Get(context.Background(), client.ObjectKeyFromObject(legacy), legacy); !apierrors.IsNotFound(err) {
+		t.Fatalf("legacy endpoints still there: err=%v", err)
+	}
+	if err := c.Get(context.Background(), client.ObjectKeyFromObject(other), other); err != nil {
+		t.Fatalf("unrelated endpoints deleted: %v", err)
 	}
 }
 
