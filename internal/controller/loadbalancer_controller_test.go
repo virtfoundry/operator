@@ -104,7 +104,7 @@ func TestLoadBalancerReconcile_ServiceEndpointsAndStatus(t *testing.T) {
 	if sl.Labels[discoveryv1.LabelServiceName] != svcWeb || !metav1.IsControlledBy(&sl, lb) {
 		t.Fatalf("slice labels/owner wrong: %+v", sl.ObjectMeta)
 	}
-	if len(sl.Endpoints) != 1 || len(sl.Endpoints[0].Addresses) != 2 || sl.Endpoints[0].Addresses[0] != "10.0.0.4" || *sl.Ports[0].Port != 8080 {
+	if len(sl.Endpoints) != 2 || len(sl.Endpoints[0].Addresses) != 1 || sl.Endpoints[0].Addresses[0] != "10.0.0.4" || *sl.Ports[0].Port != 8080 {
 		t.Fatalf("endpoints=%+v ports=%+v", sl.Endpoints, sl.Ports)
 	}
 

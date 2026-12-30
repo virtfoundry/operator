@@ -99,6 +99,10 @@ type InstanceStatus struct {
 	// +optional
 	IP string `json:"ip,omitempty"`
 
+	// NodeName is the node running the guest, empty while it has none.
+	// +optional
+	NodeName string `json:"nodeName,omitempty"`
+
 	// ErrorMessage last reconcile error message.
 	// +optional
 	ErrorMessage string `json:"errorMessage,omitempty"`
@@ -114,6 +118,7 @@ type InstanceStatus struct {
 // +kubebuilder:resource:scope=Namespaced,shortName=vf-instance
 // +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
 // +kubebuilder:printcolumn:name="IP",type=string,JSONPath=`.status.ip`
+// +kubebuilder:printcolumn:name="Node",type=string,JSONPath=`.status.nodeName`,priority=1
 // +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 
 // Instance is the Schema for the instances API.

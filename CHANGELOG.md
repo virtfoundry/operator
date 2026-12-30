@@ -8,13 +8,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 ### Fixed
 
+- A load balancer sends traffic to every VM of its target group on clusters with kube-proxy. All addresses were in one EndpointSlice endpoint, and kube-proxy only looks at the first one.
 - `--node-local-dns` lets tenant pods resolve names on clusters with NodeLocal DNSCache. Before, CDI image imports failed there with a DNS timeout.
 
 ### Added
 
+- `Instance.status.nodeName`: the node running the VM, empty while it is stopped.
 - `LoadBalancer` and `TargetGroup` CRDs. The operator owns a `type=LoadBalancer` Service and one EndpointSlice per listener.
 - Tenant namespaces get the CDI importer egress NetworkPolicy, previously created by the API.
 - Experimental `--instance-backend=kubesilicon` for development on Apple Silicon: `Instance` objects become KubeSilicon `SiliconVM` objects. No tenant network isolation.
+- `spec.tags` on `Disk`, `DiskSnapshot`, `InstanceSnapshot`, `SSHKey`, `User`, `Role` and `APIKey`, as already on `Instance`, `Network`, `SecurityGroup` and `VPC`.
 
 ## [0.13.0] - 2026-11-13
 

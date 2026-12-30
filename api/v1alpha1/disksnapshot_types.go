@@ -27,6 +27,11 @@ type DiskSnapshotSpec struct {
 
 	// DiskRef names the source Disk CR.
 	DiskRef LocalObjectRef `json:"diskRef"`
+
+	// Tags are free-form user labels persisted on the DiskSnapshot and returned
+	// unchanged by the REST API and UI.
+	// +optional
+	Tags []string `json:"tags,omitempty"`
 }
 
 // DiskSnapshotStatus is the observed state of a DiskSnapshot.
