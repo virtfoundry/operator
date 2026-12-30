@@ -134,6 +134,16 @@ kubectl get vf-tenant
 
 Tenant namespaces only allow DNS to the `kube-dns` pods. If pods on your cluster resolve through NodeLocal DNSCache (the Kubespray default), set `--node-local-dns`. It opens port 53 from tenant pods to any destination.
 
+## KubeSilicon backend (experimental)
+
+KubeVirt does not run on macOS. For development on Apple Silicon, `--instance-backend=kubesilicon` turns each `Instance` into a [KubeSilicon](https://github.com/Matheus-Thurler/KubeSilicon) `SiliconVM`.
+
+- Development only: run the operator out of cluster (`go run ./cmd --instance-backend=kubesilicon`). The chart grants no RBAC for it.
+- **No tenant network isolation.** Guests are NATed on the Mac and `spec.nics` is ignored.
+- Needs the KubeSilicon CRDs and a `kubesilicond` pointed at the same cluster.
+- The `Template` needs the annotation `virtfoundry.io/kubesilicon-disk` with an arm64 cloud image (http(s) URL, or the absolute path of a file under the daemon's `images/` directory). `spec.image` is ignored.
+- After creation only the power state is synced.
+
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
