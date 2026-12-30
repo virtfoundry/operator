@@ -48,6 +48,7 @@ type LoadBalancerReconciler struct {
 // +kubebuilder:rbac:groups=virtfoundry.io,resources=loadbalancers;targetgroups,verbs=get;list;watch
 // +kubebuilder:rbac:groups=virtfoundry.io,resources=loadbalancers/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups="",resources=endpoints,verbs=delete
 // +kubebuilder:rbac:groups=discovery.k8s.io,resources=endpointslices,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile converges the Service and Endpoints of one LoadBalancer.
@@ -94,6 +95,9 @@ func (r *LoadBalancerReconciler) Reconcile(ctx context.Context, req ctrl.Request
 	}
 
 	if err := r.syncSlices(ctx, lb, svcName, lbEndpointSlices(lb, svcName, groups)); err != nil {
+		return r.fail(ctx, lb, svcName, err)
+	}
+	if err := r.deleteLegacyEndpoints(ctx, lb.Namespace, svcName); err != nil {
 		return r.fail(ctx, lb, svcName, err)
 	}
 
@@ -221,6 +225,14 @@ func (r *LoadBalancerReconciler) deleteSlices(ctx context.Context, lb *virtfound
 		}
 	}
 	return nil
+}
+
+// deleteLegacyEndpoints removes the Endpoints the API wrote for svcName up to 0.13.
+// Kubernetes mirrors them into an EndpointSlice, so their addresses would keep getting traffic.
+func (r *LoadBalancerReconciler) deleteLegacyEndpoints(ctx context.Context, namespace, svcName string) error {
+	ep := &metav1.PartialObjectMetadata{ObjectMeta: metav1.ObjectMeta{Name: svcName, Namespace: namespace}}
+	ep.SetGroupVersionKind(corev1.SchemeGroupVersion.WithKind("Endpoints"))
+	return client.IgnoreNotFound(r.Delete(ctx, ep))
 }
 
 func serviceVIP(svc *corev1.Service) string {

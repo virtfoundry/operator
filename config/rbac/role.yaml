@@ -7,6 +7,12 @@ rules:
 - apiGroups:
   - ""
   resources:
+  - endpoints
+  verbs:
+  - delete
+- apiGroups:
+  - ""
+  resources:
   - limitranges
   - resourcequotas
   - services
