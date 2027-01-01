@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning alig
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-01
+
 ### Fixed
 
 - A load balancer sends traffic to every VM of its target group on clusters with kube-proxy. All addresses were in one EndpointSlice endpoint, and kube-proxy only looks at the first one.
